@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstoquePro - Gestão de Restaurantes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
+        .sidebar { background-color: white; border-right: 1px solid #E2E8F0; box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.05); }
+        .primary-blue { color: #4F6BED; }
+        .bg-primary-blue { background-color: #4F6BED; }
+        .alert-red { color: #EF4444; }
+        .bg-alert-red { background-color: #EF4444; }
+        .ok-green { color: #10B981; }
+        .bg-ok-green { background-color: #10B981; }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body x-data="estoqueApp()" x-init="init()" class="min-h-screen flex">
+
+    <!-- TELA DE SELEÇÃO DE RESTAURANTE -->
+    <template x-if="!restauranteAtivo">
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-50 p-4">
+            <div class="max-w-4xl w-full">
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl font-bold text-slate-800 mb-2">Bem-vindo ao <span class="primary-blue">EstoquePro</span></h1>
+                    <p class="text-slate-500">Selecione um restaurante para gerenciar o estoque</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <template x-for="res in restaurantes" :key="res">
+                        <button @click="selecionarRestaurante(res)" 
+                                class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all text-center group">
+                            <div class="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-indigo-100 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 primary-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-slate-800" x-text="res"></h3>
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- INTERFACE PRINCIPAL -->
+    <template x-if="restauranteAtivo">
+        <div class="flex w-full">
+            <!-- SIDEBAR -->
+            <aside class="sidebar w-64 fixed h-full flex flex-col z-40">
+                <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+                    <div class="bg-primary-blue p-2 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold text-slate-800">EstoquePro</span>
+                </div>
+
+                <div class="p-4 border-b border-slate-100 bg-slate-50/50">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Restaurante</p>
+                    <div class="flex items-center justify-between">
+                        <span class="font-medium text-slate-700 truncate mr-2" x-text="restauranteAtivo"></span>
+                        <button @click="restauranteAtivo = null" class="text-xs primary-blue hover:underline font-medium">Trocar</button>
+                    </div>
+                </div>
+
+                <nav class="flex-1 overflow-y-auto p-4 space-y-6">
+                    <div class="space-y-1">
+                        <button @click="view = 'dashboard'" :class="view === 'dashboard' ? 'bg-indigo-50 primary-blue' : 'text-slate-600 hover:bg-slate-50'" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors font-medium">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                            Dashboard
+                        </button>
+                        <button @click="view = 'pedidos'" :class="view === 'pedidos' ? 'bg-indigo-50 primary-blue' : 'text-slate-600 hover:bg-slate-50'" class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors font-medium">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012-2" />
+                                </svg>
+                                Itens a Pedir
+                            </div>
+                            <span x-show="countItensAPedir > 0" class="bg-alert-red text-white text-[10px] font-bold px-2 py-0.5 rounded-full" x-text="countItensAPedir"></span>
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between px-3 mb-2">
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Categorias</p>
+                            <button @click="novaCategoria()" class="text-slate-400 hover:primary-blue">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="space-y-1">
+                            <template x-for="cat in categorias" :key="cat">
+                                <div class="group flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer" @click="filtroCategoria = cat; view = 'dashboard'">
+                                    <span class="text-sm font-medium text-slate-600" :class="filtroCategoria === cat ? 'primary-blue' : ''" x-text="cat"></span>
+                                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <button @click.stop="editarCategoria(cat)" class="p-1 text-slate-400 hover:text-indigo-500">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                            </svg>
+                                        </button>
+                                        <button @click.stop="removerCategoria(cat)" class="p-1 text-slate-400 hover:text-red-500">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                            <div x-show="filtroCategoria" @click="filtroCategoria = null" class="px-3 py-2 text-xs primary-blue cursor-pointer hover:underline">Limpar filtro</div>
+                        </div>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- CONTEÚDO PRINCIPAL -->
+            <main class="flex-1 ml-64 p-8">
+                <!-- HEADER -->
+                <header class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800" x-text="view === 'dashboard' ? 'Dashboard' : 'Itens a Pedir'"></h2>
+                        <p class="text-slate-500 text-sm" x-text="restauranteAtivo"></p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <button @click="abrirModalItem()" class="bg-primary-blue text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Novo Item
+                        </button>
+                    </div>
+                </header>
+
+                <!-- DASHBOARD VIEW -->
+                <div x-show="view === 'dashboard'">
+                    <template x-for="cat in categoriasFiltradas" :key="cat">
+                        <div class="mb-10" x-show="itensPorCategoria(cat).length > 0">
+                            <h3 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
+                                <span class="w-2 h-6 bg-primary-blue rounded-full"></span>
+                                <span x-text="cat"></span>
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                <template x-for="item in itensPorCategoria(cat)" :key="item.id">
+                                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden group relative hover:shadow-md transition-shadow">
+                                        <!-- Barra colorida no topo -->
+                                        <div class="h-1.5 w-full" :class="item.pedir > 0 ? 'bg-alert-red' : 'bg-ok-green'"></div>
+                                        
+                                        <div class="p-5">
+                                            <div class="flex justify-between items-start mb-4">
+                                                <div>
+                                                    <h4 class="font-bold text-slate-800 text-lg leading-tight mb-1" x-text="item.nome"></h4>
+                                                    <span :class="item.pedir > 0 ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'" 
+                                                          class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                                                          x-text="item.pedir > 0 ? 'A Pedir' : 'OK'"></span>
+                                                </div>
+                                                <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <button @click="abrirModalItem(item)" class="p-1.5 text-slate-400 hover:text-indigo-500 bg-slate-50 rounded-lg">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                                        </svg>
+                                                    </button>
+                                                    <button @click="removerItem(item.id)" class="p-1.5 text-slate-400 hover:text-red-500 bg-slate-50 rounded-lg">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div class="grid grid-cols-2 gap-4">
+                                                <div class="bg-slate-50 p-3 rounded-xl">
+                                                    <p class="text-[10px] font-semibold text-slate-400 uppercase mb-1">Estoque</p>
+                                                    <p class="text-lg font-bold text-slate-700" x-text="item.estoque"></p>
+                                                </div>
+                                                <div class="p-3 rounded-xl border-2 transition-colors" 
+                                                     :class="item.pedir > 0 ? 'border-red-100 bg-red-50/30' : 'border-slate-100 bg-white'">
+                                                    <p class="text-[10px] font-semibold text-slate-400 uppercase mb-1">Pedir</p>
+                                                    <input type="number" 
+                                                           x-model.number="item.pedir" 
+                                                           @input="salvarItens()"
+                                                           class="w-full bg-transparent text-lg font-bold focus:outline-none"
+                                                           :class="item.pedir > 0 ? 'text-red-600' : 'text-slate-700'">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    <div x-show="itensAtivos.length === 0" class="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200">
+                        <p class="text-slate-400">Nenhum item cadastrado para este restaurante.</p>
+                        <button @click="abrirModalItem()" class="mt-4 primary-blue font-semibold hover:underline">Adicionar primeiro item</button>
+                    </div>
+                </div>
+
+                <!-- ITENS A PEDIR VIEW -->
+                <div x-show="view === 'pedidos'">
+                    <div class="flex justify-end mb-6" x-show="itensAPedir.length > 0">
+                        <button @click="gerarPedido()" class="bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                            Gerar Pedido WhatsApp
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100">
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Item</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Categoria</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Estoque Atual</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Quantidade a Pedir</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                <template x-for="item in itensAPedir" :key="item.id">
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
+                                        <td class="px-6 py-4">
+                                            <span class="font-bold text-slate-700" x-text="item.nome"></span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="text-xs font-medium px-2 py-1 bg-slate-100 text-slate-500 rounded-lg" x-text="item.categoria"></span>
+                                        </td>
+                                        <td class="px-6 py-4 text-center">
+                                            <span class="text-slate-600 font-medium" x-text="item.estoque"></span>
+                                        </td>
+                                        <td class="px-6 py-4 text-center">
+                                            <span class="text-red-600 font-bold text-lg" x-text="item.pedir"></span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <button @click="item.pedir = 0; salvarItens()" class="text-xs font-bold text-emerald-600 hover:underline">Marcar como OK</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template x-if="itensAPedir.length === 0">
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-20 text-center">
+                                            <div class="flex flex-col items-center">
+                                                <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                </div>
+                                                <p class="text-slate-500 font-medium">Nenhum item para pedir.</p>
+                                                <p class="text-slate-400 text-sm">Use o campo "Pedir" nos itens do Dashboard.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </template>
+
+    <!-- MODAL ITEM -->
+    <div x-show="modalItem.aberto" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div @click.away="modalItem.aberto = false" class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-slate-800" x-text="modalItem.editando ? 'Editar Item' : 'Novo Item'"></h3>
+                <button @click="modalItem.aberto = false" class="text-slate-400 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form @submit.prevent="salvarItemForm()" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Nome do Item</label>
+                    <input type="text" x-model="modalItem.form.nome" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Categoria</label>
+                    <select x-model="modalItem.form.categoria" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                        <option value="">Selecione uma categoria</option>
+                        <template x-for="cat in categorias" :key="cat">
+                            <option :value="cat" x-text="cat"></option>
+                        </template>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Estoque Atual</label>
+                        <input type="number" x-model.number="modalItem.form.estoque" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Pedir</label>
+                        <input type="number" x-model.number="modalItem.form.pedir" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-primary-blue text-white py-4 rounded-2xl font-bold hover:opacity-90 transition-opacity shadow-lg shadow-indigo-100">
+                        Salvar Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PEDIDO WHATSAPP -->
+    <div x-show="modalPedido.aberto" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div @click.away="modalPedido.aberto = false" class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-slate-800">Pedido Formatado</h3>
+                <button @click="modalPedido.aberto = false" class="text-slate-400 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 mb-6">
+                    <pre class="whitespace-pre-wrap font-sans text-slate-700 text-sm leading-relaxed" x-text="modalPedido.texto"></pre>
+                </div>
+                <button @click="copiarPedido()" class="w-full bg-emerald-500 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-emerald-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012-2m-1 5h.01M9 16H5m14 1h2m-2 4h2m-2-4l2 2m-2 2l2-2" />
+                    </svg>
+                    Copiar Texto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function estoqueApp() {
+            return {
+                restaurantes: ['Foods - Self-Service', 'Café (Restaurante Alacarte)', 'Sushi', 'Dim Sum', 'Espaço Saúde'],
+                restauranteAtivo: null,
+                view: 'dashboard',
+                filtroCategoria: null,
+                
+                categorias: [],
+                itens: [],
+                
+                modalItem: {
+                    aberto: false,
+                    editando: false,
+                    idEditando: null,
+                    form: { nome: '', categoria: '', estoque: 0, pedir: 0 }
+                },
+                
+                modalPedido: {
+                    aberto: false,
+                    texto: ''
+                },
+
+                init() {
+                    // Carregar categorias
+                    const catsSalvas = localStorage.getItem('estoquepro_categorias');
+                    if (catsSalvas) {
+                        this.categorias = JSON.parse(catsSalvas);
+                    } else {
+                        this.categorias = ['Mercearia', 'Congelados', 'Bebidas', 'Hortifruti', 'Matéria-Prima', 'Insumos', 'Limpeza'];
+                        this.salvarCategorias();
+                    }
+
+                    // Carregar itens
+                    const itensSalvos = localStorage.getItem('estoquepro_itens');
+                    if (itensSalvos) {
+                        this.itens = JSON.parse(itensSalvos);
+                    }
+                },
+
+                selecionarRestaurante(res) {
+                    this.restauranteAtivo = res;
+                    this.view = 'dashboard';
+                    this.filtroCategoria = null;
+                },
+
+                get itensAtivos() {
+                    return this.itens.filter(i => i.restaurante === this.restauranteAtivo);
+                },
+
+                get itensAPedir() {
+                    return this.itensAtivos.filter(i => i.pedir > 0);
+                },
+
+                get countItensAPedir() {
+                    return this.itensAPedir.length;
+                },
+
+                get categoriasFiltradas() {
+                    if (this.filtroCategoria) return [this.filtroCategoria];
+                    return this.categorias;
+                },
+
+                itensPorCategoria(cat) {
+                    return this.itensAtivos.filter(i => i.categoria === cat);
+                },
+
+                salvarCategorias() {
+                    localStorage.setItem('estoquepro_categorias', JSON.stringify(this.categorias));
+                },
+
+                salvarItens() {
+                    localStorage.setItem('estoquepro_itens', JSON.stringify(this.itens));
+                },
+
+                novaCategoria() {
+                    const nome = prompt('Nome da nova categoria:');
+                    if (nome && !this.categorias.includes(nome)) {
+                        this.categorias.push(nome);
+                        this.salvarCategorias();
+                    }
+                },
+
+                editarCategoria(catAntiga) {
+                    const novoNome = prompt('Novo nome para a categoria:', catAntiga);
+                    if (novoNome && novoNome !== catAntiga) {
+                        // Atualizar nome na lista de categorias
+                        const index = this.categorias.indexOf(catAntiga);
+                        this.categorias[index] = novoNome;
+                        
+                        // Atualizar itens que usavam essa categoria
+                        this.itens.forEach(item => {
+                            if (item.categoria === catAntiga) item.categoria = novoNome;
+                        });
+                        
+                        this.salvarCategorias();
+                        this.salvarItens();
+                        if (this.filtroCategoria === catAntiga) this.filtroCategoria = novoNome;
+                    }
+                },
+
+                removerCategoria(cat) {
+                    if (confirm(`Tem certeza que deseja remover a categoria "${cat}"? Itens vinculados ficarão sem categoria.`)) {
+                        this.categorias = this.categorias.filter(c => c !== cat);
+                        this.salvarCategorias();
+                        if (this.filtroCategoria === cat) this.filtroCategoria = null;
+                    }
+                },
+
+                abrirModalItem(item = null) {
+                    if (item) {
+                        this.modalItem.editando = true;
+                        this.modalItem.idEditando = item.id;
+                        this.modalItem.form = { ...item };
+                    } else {
+                        this.modalItem.editando = false;
+                        this.modalItem.idEditando = null;
+                        this.modalItem.form = { nome: '', categoria: '', estoque: 0, pedir: 0 };
+                    }
+                    this.modalItem.aberto = true;
+                },
+
+                salvarItemForm() {
+                    if (this.modalItem.editando) {
+                        const index = this.itens.findIndex(i => i.id === this.modalItem.idEditando);
+                        if (index !== -1) {
+                            this.itens[index] = { 
+                                ...this.modalItem.form, 
+                                id: this.modalItem.idEditando,
+                                restaurante: this.restauranteAtivo 
+                            };
+                        }
+                    } else {
+                        const novoItem = {
+                            ...this.modalItem.form,
+                            id: Date.now(),
+                            restaurante: this.restauranteAtivo
+                        };
+                        this.itens.push(novoItem);
+                    }
+                    this.salvarItens();
+                    this.modalItem.aberto = false;
+                },
+
+                removerItem(id) {
+                    if (confirm('Deseja realmente excluir este item?')) {
+                        this.itens = this.itens.filter(i => i.id !== id);
+                        this.salvarItens();
+                    }
+                },
+
+                gerarPedido() {
+                    let texto = `Pedido Unidade: ${this.restauranteAtivo.toUpperCase()}\n\nItens:\n`;
+                    this.itensAPedir.forEach(item => {
+                        texto += `- ${item.nome}: (Estoque Atual: ${item.estoque}) | Pedir: ${item.pedir}\n`;
+                    });
+                    
+                    this.modalPedido.texto = texto;
+                    this.modalPedido.aberto = true;
+                },
+
+                copiarPedido() {
+                    navigator.clipboard.writeText(this.modalPedido.texto).then(() => {
+                        alert('Pedido copiado para a área de transferência!');
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
